@@ -8,7 +8,7 @@ const db = await mysql.createConnection(
     }
 )
 console.log("server connected")
-export default async function quryExec(queryStr, queryOption = []) {
+export default async function qureyExec(queryStr, queryOption = []) {
     try {
         const [rows] = await db.execute(queryStr, queryOption)
         return rows
