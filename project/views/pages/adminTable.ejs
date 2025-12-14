@@ -26,6 +26,26 @@
         <div class="add">
             <a class="btn btn-primary " href="/admin/add" role="button">Add</a>
         </div>
+         <div class="d-flex">
+
+        <!-- Search By Dropdown -->
+        <div class="form-group">
+          <select name="searchby" id="searchby" class="form-control">
+            <option value="">-- Select Option --</option>
+            <option value="username">Username</option>
+            <option value="email">Email</option>
+            <option value="role">Role</option>
+          </select>
+        </div>
+
+        <!-- Search Box -->
+        <div class="ml-2">
+          <form id="searchForm" method="GET" action="/admin">
+            <input type="text" id="searchInput" placeholder="Search admin...">
+            <button type="submit" onclick="changeURL(event)">Search</button>
+          </form>
+        </div>
+      </div>
         <div class="student-table">
 
             <table class="table table-striped ">
@@ -33,8 +53,8 @@
                     <tr scope="row">
                         <th scope="col">Admin Id</th>
                         <th scope="col">Username</th>
-                        <th scope="col">role </th>
                         <th scope="col">Email</th>
+                         <th scope="col">role </th>
                         <th scope="col">Action</th>
 
                     </tr>
@@ -75,6 +95,51 @@
             </table>
 
         </div>
+        <nav aria-label="Page navigation example" class="dropdown">
+
+            <!-- Pagination -->
+            <div>
+                <ul class="pagination d-flex justify-content-center">
+
+                    <li class="<%= currentPage === 1 ? 'page-item disabled' : 'page-item' %>">
+                        <a class="page-link"
+                            href="?limit=<%=limitNo%>&page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+
+                    <% for (let i=1; i <=pageCount; i++) { %>
+                        <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                            <a class="page-link"
+                                href="?limit=<%=limitNo%>&page=<%= i %>">
+                                <%= i %>
+                            </a>
+                        </li>
+                        <% } %>
+
+                            <li class="<%= currentPage === pageCount ? 'page-item disabled' : 'page-item' %>">
+                                <a class="page-link"
+                                    href="?limit=<%=limitNo%>&page=<%= currentPage + 1 %>">Next</a>
+                            </li>
+
+                </ul>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-danger dropdown-toggle limit" data-toggle="dropdown">
+                    <%= limitNo %>
+                </button>
+
+                <div class="dropdown-menu">
+                    <form method="GET">
+                        <button class="dropdown-item" name="limit" value="5">5</button>
+                        <button class="dropdown-item" name="limit" value="10">10</button>
+                        <button class="dropdown-item" name="limit" value="15">15</button>
+                        <button class="dropdown-item" name="limit" value="20">20</button>
+                        <button class="dropdown-item" name="limit" value="25">25</button>
+                        <input type="hidden" name="page" value="<%= currentPage %>">
+                    </form>
+                </div>
+            </div>
+        </nav>
         <script>
             function deleteAdmin(admin_id) {
                 const requestOptions = {
@@ -94,11 +159,24 @@
                         })
 
                 }
-                catch(err){
-                     console.log(err)
+                catch (err) {
+                    console.log(err)
                 }
             }
+           function changeURL(event){
+            event.preventDefault()
+            const keyword = document.getElementById('searchby').value
+            const search = document.getElementById('searchInput').value
+            const page = '<%= currentPage%>'
+            const limit = '<%= limitNo%>'
+            if(keyword === '' || search === ''){
+                window.location.href = 'http://localhost:3000/admin'
+            }
+            else{
+                window.location.href = `/admin?search=${search}&searchBy=${keyword}&page=${page}&limit=${limit}`
 
+            }
+           }
         </script>
 </body>
 

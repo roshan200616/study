@@ -6,13 +6,45 @@ const router = express.Router()
 //get all record end point
 router.get('/', async (req, res) => {
     try {
-        const result = await qureyExec(`select admin_id,username,email,role from admin`)
-        // valadition
-        if (result.length === 0) {
-            return res.status(404).send("No records")
+        let page
+        let limit
+        let search
+        let searchBy
+    
+        page = req.query.page || 1
+        limit = req.query.limit || 5
+        search = req.query.search || ''
+        searchBy = req.query.searchBy || 'username'
+
+        const limitNo = Number(limit)
+        const pageNo = Number(page)
+        const offset = (pageNo-1) * limitNo
+
+        const response = {
+            limit : 0,
+            page:0,
+            totalRecords : 0,
+            search : '',
+            searchBy : 'username',
+            data:[]
+
+        }
+        const result = await qureyExec(`select admin_id,username,email,role from admin  
+            where ${searchBy} like '%${search}%'`)
+        
+        const data = await qureyExec(`select admin_id,username,email,role from
+             admin where ${searchBy} like '%${search}%'limit ${limitNo} offset ${offset}`)
+        if (data.length === 0) {
+            return res.status(404).json(response)
         }
         else {
-            return res.status(200).json(result)
+            response.data = data
+            response.limit = limitNo
+            response.page = pageNo
+            response.totalRecords = result.length
+            response.search = search
+            response.searchBy = searchBy
+            return res.status(200).json(response)
         }
     }
     catch (err) {
