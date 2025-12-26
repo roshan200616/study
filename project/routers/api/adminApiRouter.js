@@ -3,6 +3,7 @@ import express, { json } from "express";
 import qureyExec from "../../serverConnection.js";
 
 const router = express.Router()
+
 //get all record end point
 router.get('/', async (req, res) => {
     try {
@@ -10,12 +11,10 @@ router.get('/', async (req, res) => {
         let limit
         let search
         let searchBy
-    
         page = req.query.page || 1
         limit = req.query.limit || 5
         search = req.query.search || ''
         searchBy = req.query.searchBy || 'username'
-
         const limitNo = Number(limit)
         const pageNo = Number(page)
         const offset = (pageNo-1) * limitNo
@@ -29,6 +28,7 @@ router.get('/', async (req, res) => {
             data:[]
 
         }
+
         const result = await qureyExec(`select admin_id,username,email,role from admin  
             where ${searchBy} like '%${search}%'`)
         
@@ -52,6 +52,30 @@ router.get('/', async (req, res) => {
         return res.status(500).send("server error")
     }
 })
+router.post('/login', async(req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        const result = await qureyExec(`select * from admin where email = ?`, [email]);
+        if (result.affectedRows === 0) {
+            return res.status(401).send("Invalid User.")
+        }
+        else {
+            const orginalPassword = result[0].password;
+            if(orginalPassword !== password) {
+                req.session.IsLogged = false;
+                req.session.user = {};
+                return res.status(401).send('Invalid Passowrd');
+            }
+            req.session.IsLogged = true;
+            req.session.user = result[0];
+            return res.status(200).send("user Logged")
+        }
+    }
+    catch (err) {
+        res.status(500).send('Server Error : ', err)
+    }
+})
 router.get('/:id',async(req,res)=>{
     try{
       const {id} = req.params
@@ -68,7 +92,7 @@ router.get('/:id',async(req,res)=>{
         return res.status(500).json({message : "server error"})
     }
 })
-router.post("/register", async (req, res) => {
+router.post("/", async (req, res) => {
     try {
         const { username, email, password, role } = req.body;
         if (!username || !email || !password || !role) {
@@ -98,7 +122,7 @@ router.post("/register", async (req, res) => {
         });
     }
 });
-router.put('/edit/:id',async(req,res)=>{
+router.put('/:id',async(req,res)=>{
     try{
         const {id} = req.params
         const data = req.body
@@ -118,7 +142,7 @@ router.put('/edit/:id',async(req,res)=>{
         return res.status(500).json({message:"server error"})
     }
 })
-router.delete("/delete/:id", async (req, res) => {
+router.delete("/:id", async (req, res) => {
     try {
         const { id } = req.params
         const result = await qureyExec(`delete from admin where admin_id=?`, [id])
@@ -133,5 +157,6 @@ router.delete("/delete/:id", async (req, res) => {
         console.log(err.message)
     }
 })
-export default router
 
+
+export default router
